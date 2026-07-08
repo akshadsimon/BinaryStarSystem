@@ -1,0 +1,129 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.Scanner;
+public class BinaryStarSystem extends JPanel implements ActionListener
+{
+ static double m1, m2, r, F;
+ static double G=50;
+ static double vx1, vx2, vy1, vy2;
+ double x1, x2, y1, y2;
+ double dx, dy;
+ double ax1, ax2, ay1, ay2;
+ double Fx, Fy;
+ static double cx,cy;
+ static Scanner X= new Scanner(System.in);
+ Timer T= new Timer(1, this);
+ double dt=1;
+ static char c;
+ static double a;
+ static int tx1[]=new int[10000];
+ static int ty1[]=new int[10000];
+ static int tx2[]=new int[10000];
+ static int ty2[]=new int[10000];
+ double bx;
+ double by;
+ int n=0;
+ public BinaryStarSystem()
+ {
+  T.start();
+  double bx=0;
+  double by=0;
+  r=400;
+  double r1=(m2/(m1+m2))*r;
+  double r2=(m1/(m1+m2))*r;
+  x1=bx-r1;
+  y1=by;
+  x2=bx+r2;
+  y2=by;
+  vx1=0;
+  vx2=0;
+ }
+ public void paintComponent(Graphics G)
+ {
+  super.paintComponent(G);
+  setBackground(Color.BLACK);
+  G.setColor(Color.GRAY);
+  cx=(m1*x1+m2*x2)/(m1+m2); cy=(m1*y1+m2*y2)/(m1+m2); 
+  int sx= getWidth()/2, sy= getHeight()/2;
+  for(int i=1;i<n;i++)
+  {
+    G.drawLine(tx1[i-1]-(int)cx+sx, ty1[i-1]-(int)cy+sy, tx1[i]-(int)cx+sx, ty1[i]-(int)cy+sy);
+  }
+  for(int i=1;i<n;i++)
+  {
+    G.drawLine(tx2[i-1]-(int)cx+sx, ty2[i-1]-(int)cy+sy, tx2[i]-(int)cx+sx, ty2[i]-(int)cy+sy);
+  } 
+  G.setColor(Color.ORANGE);
+  int d1= (int) m1/10, d2= (int) m2/10;
+  G.fillOval((int) (x1-cx+sx-d1/2), (int) (y1-cy+sy-d1/2), d1, d1);
+  G.fillOval((int) (x2-cx+sx-d2/2), (int) (y2-cy+sy-d2/2), d2, d2);
+  G.setColor(Color.RED); 
+  G.fillOval(sx-5, sy-5, 5, 5);
+  G.setColor(Color.GRAY);
+  G.drawString("Barycenter",sx-5, sy-7);
+ }
+ public void actionPerformed(ActionEvent E)
+ {
+  dx=x2-x1;
+  dy=y2-y1;
+  double rs=Math.pow(dx,2.0)+Math.pow(dy,2.0);
+  r=Math.sqrt(rs);   
+  if(r!=0)
+  {
+   dx=x2-x1;
+   dy=y2-y1;
+   rs=Math.pow(dx,2.0)+Math.pow(dy,2.0);
+   r=Math.sqrt(rs);
+   F=(G*m1*m2)/(Math.pow(r,2));
+   Fx=F*(dx/r);
+   Fy=F*(dy/r);
+   ax1=Fx/m1;
+   ay1=Fy/m1;
+   ax2=-Fx/m2;
+   ay2=-Fy/m2;
+   vx1+=ax1*dt;
+   vx2+=ax2*dt;
+   vy1+=ay1*dt;
+   vy2+=ay2*dt;   
+   x1+=vx1*dt;
+   y1+=vy1*dt;
+   x2+=vx2*dt;
+   y2+=vy2*dt;
+   if(n<10000)
+   {
+    tx1[n]=(int)x1;
+    ty1[n]=(int)y1;
+    tx2[n]=(int)x2;
+    ty2[n]=(int)y2;
+    n++;
+   }
+  }
+  repaint();
+ }
+ public static void main()
+ {
+  System.out.println("Input mass of first star: ");
+  m1=X.nextDouble();
+  System.out.println("Input mass of second star: ");
+  m2= X.nextDouble();
+  a=Math.sqrt((G*(m1+m2))/400);
+  vy1=(m2/(m1+m2))*a;
+  vy2=-(m1/(m1+m2))*a;
+  double r=400;
+  double r1=(m2/(m1+m2))*r;
+  double r2=(m1/(m1+m2))*r;
+  double w=Math.sqrt((G*(m1+m2))/(r*r*r)); //omega
+  double v1=w*r1;
+  double v2=w*r2;
+  vx1=0;
+  vy1=v1;
+  vx2=0;
+  vy2=-v2;
+    JFrame F= new JFrame();
+  F.add(new BinaryStarSystem());
+  F.setSize(10000,10000);
+  F.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+  F.setVisible(true);
+ }
+}
